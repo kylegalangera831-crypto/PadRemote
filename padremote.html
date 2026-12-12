@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PadRemote</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<style>
+:root{--bg:#0b0d14;--bg2:#171b2a;--btn:#242a40;--btn2:#2f3652;--txt:#dfe4f5;--acc:#4da3ff;--glow:rgba(77,163,255,.55)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{height:100%;margin:0;overflow:hidden;background:radial-gradient(circle at 50% 0,var(--bg2),var(--bg));color:var(--txt);font-family:system-ui,sans-serif;touch-action:none}
+input{-webkit-user-select:text;user-select:text}
+#pad{height:100%;display:grid;grid-template-columns:1fr 1.1fr 1fr;gap:2vh 3vw;padding:2vh 3vw;align-items:center}
+.col{display:flex;flex-direction:column;gap:2.5vh;align-items:center}
+.row{display:flex;gap:2vw;justify-content:center;width:100%}
+.b{position:relative;overflow:hidden;background:linear-gradient(145deg,var(--btn2),var(--btn));border:1px solid rgba(255,255,255,.08);color:var(--txt);display:flex;align-items:center;justify-content:center;font-weight:700;transition:transform .08s,box-shadow .2s,filter .2s;box-shadow:0 6px 14px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.1)}
+.b.on{transform:scale(.92);box-shadow:0 0 22px var(--glow);filter:brightness(1.3)}
+.rip{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);animation:rip .55s ease-out forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+.sh{width:min(17vw,150px);height:8vh;border-radius:14px 14px 30px 30px;font-size:2.6vh}.trig{height:9vh}
+.dpad{position:relative;width:26vh;height:26vh}
+.dpad .b{position:absolute;width:9vh;height:9vh;font-size:3vh}
+.dpad .u{left:8.5vh;top:0;border-radius:12px 12px 4px 4px}.dpad .d{left:8.5vh;bottom:0;border-radius:4px 4px 12px 12px}
+.dpad .l{top:8.5vh;left:0;border-radius:12px 4px 4px 12px}.dpad .r{top:8.5vh;right:0;border-radius:4px 12px 12px 4px}
+.face{position:relative;width:26vh;height:26vh}
+.face .b{position:absolute;width:10vh;height:10vh;border-radius:50%;font-size:4.4vh}
+.face .t{left:8vh;top:0;color:#4fe3a1}.face .c{right:0;top:8vh;color:#ff6b7a}.face .x{left:8vh;bottom:0;color:#6db6ff}.face .s{left:0;top:8vh;color:#ff9bd6}
+.stick{position:relative;width:19vh;height:19vh;border-radius:50%;background:radial-gradient(circle,#0003,var(--btn));border:2px solid rgba(255,255,255,.08);touch-action:none}
+.thumb{position:absolute;left:50%;top:50%;width:11vh;height:11vh;margin:-5.5vh;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--btn2),var(--btn) 70%);box-shadow:0 6px 14px rgba(0,0,0,.5);transition:transform .15s}
+.stick.act .thumb{transition:none;box-shadow:0 0 22px var(--glow)}
+.mid{display:flex;flex-direction:column;align-items:center;gap:2.2vh;width:100%}
+#tp{width:100%;height:26vh;border-radius:18px;background:linear-gradient(160deg,var(--btn2),var(--btn));border:1px solid rgba(255,255,255,.08);position:relative;touch-action:none}
+#tp:after{content:attr(data-l);position:absolute;inset:auto 0 8px;text-align:center;font-size:11px;opacity:.45;letter-spacing:2px}
+body.mouse #tp{border-color:var(--acc);box-shadow:0 0 18px var(--glow)}
+.sm{width:11vh;height:5vh;border-radius:20px;font-size:1.9vh}
+.ps{width:9vh;height:9vh;border-radius:50%;font-size:3vh;color:var(--acc)}
+#st{font-size:2.1vh;padding:.7vh 2.5vh;border-radius:20px;background:rgba(0,0,0,.25);min-width:60%;text-align:center}
+#gear{position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);left:50%;transform:translateX(-50%);z-index:5;width:44px;height:30px;border-radius:15px;font-size:16px}
+#dot{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);left:calc(50% + 34px);width:10px;height:10px;border-radius:50%;background:#e05a5a;z-index:5}
+#dot.ok{background:#4fe3a1;box-shadow:0 0 8px #4fe3a1}
+#menu,#rx{position:fixed;inset:0;z-index:8;background:rgba(8,10,18,.94);display:none;align-items:center;justify-content:center}
+#menu.show,body.rx #rx{display:flex}
+body.rx #pad,body.rx #gear,body.rx #dot{display:none}
+.card{width:min(560px,92vw);max-height:94vh;overflow:auto;background:var(--bg2);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:16px 18px;display:grid;gap:10px;touch-action:pan-y}
+.card h3{margin:0;font-size:18px}
+.ln{display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:14px}
+.card input[type=text],.card input[type=number]{flex:1;min-width:0;padding:9px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:var(--bg);color:var(--txt);font-size:15px}
+.chip{padding:9px 14px;border-radius:12px;font-size:14px;height:auto}
+.chip.sel{border-color:var(--acc);color:var(--acc)}
+.big{font-size:34px;font-weight:800;color:var(--acc);letter-spacing:1px}
+.note{font-size:12px;opacity:.65}
+#rot{display:none;position:fixed;inset:0;z-index:9;background:var(--bg);align-items:center;justify-content:center;font-size:18px}
+@media (orientation:portrait){#rot{display:flex}}
+</style>
+</head>
+<body>
+<div id="rot">📱 Rotate your phone sideways</div>
+<div class="b" id="gear" data-nosend="1">⚙</div><div id="dot"></div>
+
+<div id="pad">
+  <div class="col">
+    <div class="row"><div class="b sh trig" data-k="L2">L2</div><div class="b sh" data-k="L1">L1</div></div>
+    <div class="dpad"><div class="b u" data-k="UP">▲</div><div class="b d" data-k="DOWN">▼</div><div class="b l" data-k="LEFT">◀</div><div class="b r" data-k="RIGHT">▶</div></div>
+    <div class="stick" data-s="L"><div class="thumb"></div></div>
+  </div>
+  <div class="mid">
+    <div id="tp" data-l="TOUCHPAD"></div>
+    <div class="row"><div class="b sm" data-k="CREATE">CREATE</div><div class="b ps" data-k="PS">⏻</div><div class="b sm" data-k="OPTIONS">OPTIONS</div></div>
+    <div id="st">ready</div>
+  </div>
+  <div class="col">
+    <div class="row"><div class="b sh" data-k="R1">R1</div><div class="b sh trig" data-k="R2">R2</div></div>
+    <div class="face"><div class="b t" data-k="TRIANGLE">△</div><div class="b c" data-k="CIRCLE">○</div><div class="b x" data-k="CROSS">✕</div><div class="b s" data-k="SQUARE">□</div></div>
+    <div class="stick" data-s="R"><div class="thumb"></div></div>
+  </div>
+</div>
+
+<div id="rx"><div class="card" style="text-align:center">
+  <h3>Receiver mode</h3><div class="note">Type this on your phone</div>
+  <div class="big" id="rxip">—</div><div class="note" id="rxport"></div>
+  <div id="rxlog" class="note">waiting for a controller…</div>
+  <div class="b chip" id="rxback" data-nosend="1">← Back to menu</div>
+</div></div>
+
+<div id="menu"><div class="card">
+  <h3>PadRemote</h3>
+  <div class="ln"><div class="b chip sel" id="mc" data-nosend="1">🎮 Controller</div><div class="b chip" id="mr" data-nosend="1">📺 Receiver</div></div>
+  <div class="ln"><span>Your IP</span><b id="myip">—</b></div>
+  <div class="ln"><input type="text" id="tip" placeholder="Target IP e.g. 192.168.1.20" inputmode="decimal"><input type="number" id="port" value="8765" style="max-width:90px"></div>
+  <div class="ln"><div class="b chip" id="conn" data-nosend="1">Connect</div><span id="cs">not connected</span></div>
+  <div class="ln"><div class="b chip" id="btT" data-nosend="1">🎮 Game mode (Bluetooth): OFF</div><span id="bts" class="note"></span></div>
+  <div class="ln"><div class="b chip" id="mouseT" data-nosend="1">🖱 Mouse mode: OFF</div><div class="b chip sel" id="hapT" data-nosend="1">📳 Haptics: ON</div></div>
+  <div class="ln"><span>Mouse speed</span><input type="range" id="sens" min="0.5" max="4" step="0.1" value="1.6" style="flex:1"></div>
+  <div class="note">Mouse mode: touchpad moves the cursor, tap = left click, two-finger tap = right click, two-finger drag = scroll. Right stick moves it too, L2/R2 = left/right click. A connected physical gamepad is forwarded automatically.</div>
+  <div class="b chip" id="close" data-nosend="1">Done</div>
+</div></div>
+
+<script>
+var $=function(s){return document.querySelector(s)};
+var N=window.PadNative||null,ws=null,mouse=false,sens=1.6,hap=true,st=$('#st');
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}}
+function buzz(){if(hap)try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
+var btOn=false;
+function send(o){
+  if(ws&&ws.readyState===1){try{ws.send(JSON.stringify(o))}catch(e){}}
+  if(btOn&&N&&N.hidSend){try{N.hidSend(JSON.stringify(o))}catch(e){}}
+  if(o.t==='btn'&&o.d){st.textContent='▶ '+o.k}
+}
+document.addEventListener('contextmenu',function(e){e.preventDefault()});
+document.addEventListener('selectstart',function(e){if(e.target.tagName!=='INPUT')e.preventDefault()});
+
+/* buttons: send down/up so games can hold them */
+document.querySelectorAll('.b').forEach(function(el){
+  el.addEventListener('pointerdown',function(e){
+    e.preventDefault();el.classList.add('on');buzz();
+    var r=el.getBoundingClientRect(),s=Math.max(r.width,r.height)*2,d=document.createElement('span');
+    d.className='rip';d.style.cssText='width:'+s+'px;height:'+s+'px;left:'+(e.clientX-r.left-s/2)+'px;top:'+(e.clientY-r.top-s/2)+'px';
+    el.appendChild(d);setTimeout(function(){d.remove()},600);
+    var k=el.dataset.k;if(!k)return;
+    if(mouse&&(k==='L2'||k==='R2'))send({t:'mbtn',b:k==='L2'?'L':'R',d:1});else send({t:'btn',k:k,d:1});
+  });
+  function up(){
+    if(!el.classList.contains('on'))return;el.classList.remove('on');
+    var k=el.dataset.k;if(!k)return;
+    if(mouse&&(k==='L2'||k==='R2'))send({t:'mbtn',b:k==='L2'?'L':'R',d:0});else send({t:'btn',k:k,d:0});
+  }
+  ['pointerup','pointercancel','pointerleave'].forEach(function(n){el.addEventListener(n,up)});
+});
+
+/* sticks */
+var sv={L:{x:0,y:0},R:{x:0,y:0}},sent={L:'',R:''};
+document.querySelectorAll('.stick').forEach(function(s){
+  var th=s.querySelector('.thumb'),id=s.dataset.s,t0=0,mv0=0;
+  function mv(e){
+    var r=s.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),m=r.width/2.6,d=Math.hypot(dx,dy);
+    if(d>m){dx*=m/d;dy*=m/d}
+    th.style.transform='translate('+dx+'px,'+dy+'px)';
+    sv[id]={x:dx/m,y:dy/m};mv0=Math.max(mv0,d);
+  }
+  s.addEventListener('pointerdown',function(e){s.setPointerCapture(e.pointerId);s.classList.add('act');t0=Date.now();mv0=0;mv(e)});
+  s.addEventListener('pointermove',function(e){if(s.classList.contains('act'))mv(e)});
+  function end(){
+    s.classList.remove('act');th.style.transform='translate(0,0)';sv[id]={x:0,y:0};
+    if(Date.now()-t0<220&&mv0<8){var k=id+'3';buzz();send({t:'btn',k:k,d:1});setTimeout(function(){send({t:'btn',k:k,d:0})},60)}
+  }
+  s.addEventListener('pointerup',end);s.addEventListener('pointercancel',end);
+});
+setInterval(function(){
+  ['L','R'].forEach(function(id){
+    var v=sv[id],key=v.x.toFixed(2)+','+v.y.toFixed(2);
+    if(id==='R'&&mouse){if(v.x||v.y)send({t:'mouse',dx:Math.round(v.x*14*sens),dy:Math.round(v.y*14*sens)});return}
+    if(key!==sent[id]){sent[id]=key;send({t:'axis',s:id,x:+v.x.toFixed(2),y:+v.y.toFixed(2)})}
+  });
+},33);
+
+/* touchpad / mouse */
+var tp=$('#tp'),ptr={},tStart=0,moved=0,maxN=0,sx=0,sy=0;
+tp.addEventListener('pointerdown',function(e){
+  tp.setPointerCapture(e.pointerId);
+  if(!Object.keys(ptr).length){tStart=Date.now();moved=0;maxN=0;sx=e.clientX;sy=e.clientY}
+  ptr[e.pointerId]={x:e.clientX,y:e.clientY};maxN=Math.max(maxN,Object.keys(ptr).length);
+});
+tp.addEventListener('pointermove',function(e){
+  var p=ptr[e.pointerId];if(!p)return;
+  var dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
+  if(!mouse)return;
+  if(Object.keys(ptr).length>=2)send({t:'scroll',dy:Math.round(-dy*sens)});
+  else send({t:'mouse',dx:Math.round(dx*sens),dy:Math.round(dy*sens)});
+});
+function tpEnd(e){
+  if(!ptr[e.pointerId])return;delete ptr[e.pointerId];
+  if(Object.keys(ptr).length)return;
+  var tap=moved<12&&Date.now()-tStart<260;
+  if(mouse){if(tap){buzz();send({t:'click',b:maxN>=2?'R':'L'})}}
+  else{
+    var k=null,dx=e.clientX-sx,dy=e.clientY-sy;
+    if(tap)k='CROSS';else k=Math.abs(dx)>Math.abs(dy)?(dx>0?'RIGHT':'LEFT'):(dy>0?'DOWN':'UP');
+    buzz();send({t:'btn',k:k,d:1});setTimeout(function(){send({t:'btn',k:k,d:0})},60);
+  }
+}
+tp.addEventListener('pointerup',tpEnd);tp.addEventListener('pointercancel',tpEnd);
+
+/* physical gamepad passthrough (standard mapping) */
+var GN=['CROSS','CIRCLE','SQUARE','TRIANGLE','L1','R1','L2','R2','CREATE','OPTIONS','L3','R3','UP','DOWN','LEFT','RIGHT','PS'],gprev={};
+(function poll(){
+  var gps=navigator.getGamepads?navigator.getGamepads():[];
+  for(var i=0;i<gps.length;i++){var g=gps[i];if(!g)continue;
+    g.buttons.forEach(function(b,j){var p=!!gprev[i+'b'+j];if(b.pressed!==p&&GN[j]){gprev[i+'b'+j]=b.pressed;send({t:'btn',k:GN[j],d:b.pressed?1:0})}});
+    [[0,1,'L'],[2,3,'R']].forEach(function(a){
+      var x=+(g.axes[a[0]]||0).toFixed(2),y=+(g.axes[a[1]]||0).toFixed(2);if(Math.abs(x)<.12)x=0;if(Math.abs(y)<.12)y=0;
+      var k=x+','+y;if(gprev[i+a[2]]!==k){gprev[i+a[2]]=k;send({t:'axis',s:a[2],x:x,y:y})}
+    });
+  }
+  requestAnimationFrame(poll);
+})();
+
+/* menu + connection */
+function setMode(m){
+  document.body.classList.toggle('rx',m==='rx');
+  $('#mc').classList.toggle('sel',m!=='rx');$('#mr').classList.toggle('sel',m==='rx');
+  if(m==='rx'){
+    var ip='—';try{ip=N&&N.getIp?N.getIp():'(needs the APK)'}catch(e){}
+    $('#rxip').textContent=ip;$('#rxport').textContent='port '+($('#port').value||8765);
+    try{N&&N.startReceiver&&N.startReceiver(+$('#port').value||8765)}catch(e){}
+    $('#menu').classList.remove('show');
+  }else{try{N&&N.stopReceiver&&N.stopReceiver()}catch(e){}}
+}
+window.onPadMessage=function(s){ // called by the Android side when the receiver gets a message
+  try{var m=JSON.parse(s);$('#rxlog').textContent='◀ '+(m.k||m.t)+(m.d===0?' (up)':'')}catch(e){}
+};
+function cs(t,ok){$('#cs').textContent=t;$('#dot').classList.toggle('ok',!!ok)}
+function disc(){if(ws){try{ws.onclose=null;ws.close()}catch(e){}ws=null}cs('not connected');$('#conn').textContent='Connect'}
+$('#conn').onclick=function(){
+  if(ws){disc();return}
+  var ip=$('#tip').value.trim();if(!ip)return cs('enter an IP');
+  var port=+$('#port').value||8765;store('ip',ip);store('port',port);cs('connecting…');
+  try{ws=new WebSocket('ws://'+ip+':'+port)}catch(e){ws=null;return cs('failed')}
+  ws.onopen=function(){cs('connected ✓',true);$('#conn').textContent='Disconnect';$('#menu').classList.remove('show')};
+  ws.onerror=function(){cs('could not connect')};
+  ws.onclose=function(){ws=null;cs('disconnected');$('#conn').textContent='Connect'};
+};
+$('#gear').onclick=function(){$('#menu').classList.add('show')};
+$('#close').onclick=function(){$('#menu').classList.remove('show')};
+$('#rxback').onclick=function(){setMode('ctl');$('#menu').classList.add('show')};
+$('#mc').onclick=function(){setMode('ctl')};$('#mr').onclick=function(){setMode('rx')};
+$('#mouseT').onclick=function(){mouse=!mouse;document.body.classList.toggle('mouse',mouse);this.textContent='🖱 Mouse mode: '+(mouse?'ON':'OFF');this.classList.toggle('sel',mouse);tp.dataset.l=mouse?'MOUSE':'TOUCHPAD'};
+$('#btT').onclick=function(){
+  if(!N||!N.hidStart){$('#bts').textContent='needs the APK';return}
+  btOn=!btOn;this.textContent='🎮 Game mode (Bluetooth): '+(btOn?'ON':'OFF');this.classList.toggle('sel',btOn);
+  if(btOn)N.hidStart();
+};
+window.onHidState=function(s){$('#bts').textContent=s;cs(s,s==='connected')};
+$('#hapT').onclick=function(){hap=!hap;this.textContent='📳 Haptics: '+(hap?'ON':'OFF');this.classList.toggle('sel',hap)};
+$('#sens').oninput=function(){sens=+this.value};
+(function init(){
+  var ip=store('ip'),p=store('port');if(ip)$('#tip').value=ip;if(p)$('#port').value=p;
+  try{$('#myip').textContent=N&&N.getIp?N.getIp():'(needs the APK)'}catch(e){}
+  $('#menu').classList.add('show');
+})();
+</script>
+</body>
+</html>
